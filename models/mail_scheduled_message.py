@@ -36,6 +36,5 @@ class MailScheduledMessage(models.Model):
         activities.exists().unlink()
         return result
 
-    def _store_scheduled_message_fields(self, res):
-        super()._store_scheduled_message_fields(res)
-        res.extend(["mcp_draft"])
+    def _to_store_defaults(self, target):
+        return super()._to_store_defaults(target) + ["mcp_draft"]

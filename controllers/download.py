@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Stažení PDF vytvořeného nástrojem get_report přes jednorázovou adresu (platí 15 minut)."""
+import base64
 import logging
 
 from odoo import http
-from odoo.http import request
-from odoo.http.stream import content_disposition
+from odoo.http import content_disposition, request
 
 from .common import MCP_PATH, NO_STORE
 
@@ -24,7 +24,7 @@ class McpDownloadController(http.Controller):
                                          headers=[("Content-Type", "text/plain; charset=utf-8"), *NO_STORE], status=404)
         download.download_count += 1
         _logger.info("MCP: file %s downloaded (user %s)", download.filename, download.user_id.login)
-        return request.make_response(download.data.content, headers=[
+        return request.make_response(base64.b64decode(download.data or b""), headers=[
             ("Content-Type", download.mimetype or "application/octet-stream"),
             ("Content-Disposition", content_disposition(download.filename)),
             ("X-Content-Type-Options", "nosniff"),

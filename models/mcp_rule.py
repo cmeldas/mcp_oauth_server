@@ -7,7 +7,7 @@ from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
 
-# Model patří aplikaci, pokud oprávnění (ir.access) pro skupinu té aplikace definuje stejný
+# Model patří aplikaci, pokud oprávnění (ir.model.access) pro skupinu té aplikace definuje stejný
 # modul jako model sám. Sdílené modely (kontakty, produkty) tak patří jen své aplikaci,
 # i když je jiné aplikace (Sklady, Prodej) taky smějí upravovat.
 PRIVILEGE_MODELS_SQL = """
@@ -18,12 +18,12 @@ WITH model_home AS (
     ORDER BY d.res_id, d.id
 )
 SELECT DISTINCT m.model
-FROM ir_access a
+FROM ir_model_access a
 JOIN res_groups g ON g.id = a.group_id
-JOIN ir_model_data ad ON ad.model = 'ir.access' AND ad.res_id = a.id
+JOIN ir_model_data ad ON ad.model = 'ir.model.access' AND ad.res_id = a.id
 JOIN model_home h ON h.model_id = a.model_id AND h.module = ad.module
 JOIN ir_model m ON m.id = a.model_id
-WHERE g.privilege_id = %s AND a.active AND (a.operation LIKE '%%c%%' OR a.operation LIKE '%%u%%')
+WHERE g.privilege_id = %s AND a.active AND (a.perm_create OR a.perm_write)
 """
 
 # slovník, ne n-tice: extraktor překladů by z ("perm_…", _lt(…)) vzal i název pole

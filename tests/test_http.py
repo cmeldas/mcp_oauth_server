@@ -228,8 +228,15 @@ class TestMcpHttp(HttpCase):
         keys = self.env["res.users.apikeys"].with_user(self.user)
         read_key = keys._generate("mcp", "Claude Code", None)
         rpc_key = keys._generate("rpc", "RPC", None)
+        # Odoo 19: běžný klíč z průvodce nemá scope a jinak platí pro každý scope
+        any_key = keys._generate(None, "Bez scope", None)
         self.assertEqual(self.mcp(rpc_key, "ping").status_code, 401, "běžný API klíč do MCP nesmí")
+        self.assertEqual(self.mcp(any_key, "ping").status_code, 401, "klíč bez scope do MCP nesmí")
         self.assertEqual(self.mcp(read_key, "ping").status_code, 200)
+        # průvodce Nový API klíč (make_key) volá _generate(None, …) s kontextem zvoleného scope
+        write_key = keys.with_context(mcp_apikey_scope="mcp_write")._generate(None, "Claude Code zápis", None)
+        self.assertEqual(keys.sudo().search([("name", "=", "Claude Code zápis")]).scope, "mcp_write")
+        self.assertEqual(self.mcp(write_key, "ping").status_code, 200)
         whoami = json.loads(self.call_tool(read_key, "whoami")["content"][0]["text"])
         self.assertEqual(whoami["connection"]["auth"], "apikey")
         self.assertFalse(whoami["write_allowed"])

@@ -26,7 +26,7 @@ class McpDownload(models.Model):
     download_count = fields.Integer(string="Downloads", readonly=True)
 
     def _key(self) -> str:
-        return self.env["ir.config_parameter"].sudo().get_str("database.secret")
+        return self.env["ir.config_parameter"].sudo().get_param("database.secret")
 
     @api.model
     def _create_download(self, user, filename: str, content: bytes, mimetype: str, report=None) -> dict:

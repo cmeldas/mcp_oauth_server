@@ -28,7 +28,7 @@ are copied around. Claude Code can also use an API key with an MCP scope.
 * **Audit** of all calls.
 * Texts in **English and Czech**, following the language of the user.
 """,
-    "version": "20.0.1.1.1",
+    "version": "19.0.1.1.1",
     "category": "Productivity",
     "author": "Matouš Čmelík",
     "website": "https://github.com/cmeldas/mcp_oauth_server",
@@ -36,7 +36,8 @@ are copied around. Claude Code can also use an API key with an MCP scope.
     "depends": ["base", "web", "mail"],
     "external_dependencies": {"python": ["requests"]},
     "data": [
-        "security/ir.access.csv",
+        "security/ir.model.access.csv",
+        "security/mcp_security.xml",
         "views/mcp_rule_views.xml",
         "views/mcp_oauth_views.xml",
         "views/mcp_audit_log_views.xml",

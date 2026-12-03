@@ -2,6 +2,7 @@
 import json
 from unittest.mock import patch
 
+from odoo import sql_db
 from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
@@ -117,18 +118,30 @@ class TestYolo(TransactionCase):
                                              method="button_immediate_upgrade", preview=True)
         self.assertEqual(status, "denied")
         self.assertIn("cannot be previewed", message)
+        # savepointy otevřené během volání nástroje (Odoo 19 nemá zásobník stavů transakce jako 20)
+        opened = set()
+        real_init, real_close = sql_db.Savepoint.__init__, sql_db.Savepoint._close
+
+        def init(savepoint, cr):
+            real_init(savepoint, cr)
+            opened.add(savepoint.name)
+
+        def close(savepoint, rollback):
+            real_close(savepoint, rollback)
+            opened.discard(savepoint.name)
+
         depth = {}
 
         def fake(records):
-            depth["inside"] = len(records.env.transaction._state_stack__)
+            depth["inside"] = len(opened)
             return True
 
-        depth["outside"] = len(self.env.transaction._state_stack__)
-        with patch.object(type(self.env["ir.module.module"]), "button_immediate_upgrade", fake):
+        with patch.object(sql_db.Savepoint, "__init__", init), patch.object(sql_db.Savepoint, "_close", close), \
+                patch.object(type(self.env["ir.module.module"]), "button_immediate_upgrade", fake):
             _result, status, message = self.call(ctx, "run_action", model="ir.module.module", ids=module.ids,
                                                  method="button_immediate_upgrade")
         self.assertEqual(status, "ok", message)
-        self.assertEqual(depth["inside"], depth["outside"], "bez savepointu nástroje")
+        self.assertEqual(depth["inside"], 0, "bez savepointu nástroje")
 
     def test_only_administrators_switch_it(self):
         clerk = self.env["res.users"].create({

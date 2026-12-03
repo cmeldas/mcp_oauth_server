@@ -46,4 +46,21 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Odoo 19: the New API Key wizard has no scope; MCP keys need one. -->
+    <record id="form_res_users_key_description_mcp" model="ir.ui.view">
+        <field name="name">res.users.apikeys.description.form.mcp</field>
+        <field name="model">res.users.apikeys.description</field>
+        <field name="inherit_id" ref="base.form_res_users_key_description"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expiration_date']" position="after">
+                <h3 class="fw-bold">MCP (Claude Code)</h3>
+                <field name="scope" placeholder="Normal API key (not for MCP)"/>
+                <p class="text-muted">
+                    Leave empty for a normal API key. A key with an MCP scope works only for the MCP server
+                    (<code>/api/mcp</code>), read only or read and write.
+                </p>
+            </xpath>
+        </field>
+    </record>
 </odoo>

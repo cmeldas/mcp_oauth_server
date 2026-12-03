@@ -19,11 +19,30 @@ msgstr ""
 #. module: mcp_oauth_server
 #: model:ir.model.fields,help:mcp_oauth_server.field_res_users_apikeys_description__scope
 msgid ""
-"\n"
-"        A token with scope 'A' can only be used for endpoints requiring a bearer token of scope 'A' and\n"
-"        can't be used for endpoints requiring any other scope than 'A'.\n"
-"        "
+"Empty: a normal Odoo API key (RPC and other integrations), not accepted by "
+"MCP. An MCP key works only for MCP."
 msgstr ""
+"Prázdné: běžný API klíč Odoo (RPC a ostatní integrace), MCP ho nepřijme. "
+"Klíč s MCP funguje jen pro MCP."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.form_res_users_key_description_mcp
+msgid "MCP (Claude Code)"
+msgstr "MCP (Claude Code)"
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.form_res_users_key_description_mcp
+msgid "Normal API key (not for MCP)"
+msgstr "Běžný API klíč (ne pro MCP)"
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.form_res_users_key_description_mcp
+msgid ""
+"Leave empty for a normal API key. A key with an MCP scope works only for the MCP server\n"
+"                    (<code>/api/mcp</code>), read only or read and write."
+msgstr ""
+"Pro běžný API klíč nech prázdné. Klíč se scope MCP funguje jen pro MCP server\n"
+"                    (<code>/api/mcp</code>), jen pro čtení, nebo i pro zápis."
 
 #. module: mcp_oauth_server
 #: model:ir.module.module,description:base.module_mcp_oauth_server

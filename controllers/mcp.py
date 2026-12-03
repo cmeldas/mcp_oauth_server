@@ -21,7 +21,7 @@ def module_version() -> str:
 
 
 def config_flag(key: str, default: str = "1") -> bool:
-    value = request.env["ir.config_parameter"].sudo().get_str(f"mcp_oauth_server.{key}", default)
+    value = request.env["ir.config_parameter"].sudo().get_param(f"mcp_oauth_server.{key}", default)
     return value not in ("0", "False", "false", "")
 
 
@@ -80,14 +80,13 @@ class McpController(http.Controller):
         else:
             if not config_flag("allow_api_keys"):
                 return None
-            keys = env["res.users.apikeys"].sudo()
-            scopes = frozenset({oauth.SCOPE_READ, oauth.SCOPE_WRITE})
-            uid = keys._check_credentials(scope=APIKEY_SCOPE_WRITE, key=token)
-            if not uid:
-                scopes = frozenset({oauth.SCOPE_READ})
-                uid = keys._check_credentials(scope=APIKEY_SCOPE_READ, key=token)
+            uid, key_scope = env["res.users.apikeys"].sudo()._mcp_check_credentials(token)
             if not uid:
                 return None
+            if key_scope == APIKEY_SCOPE_WRITE:
+                scopes = frozenset({oauth.SCOPE_READ, oauth.SCOPE_WRITE})
+            else:
+                scopes = frozenset({oauth.SCOPE_READ})
             user = env["res.users"].sudo().browse(uid)
             if not user._is_internal():
                 return None

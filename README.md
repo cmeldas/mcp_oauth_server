@@ -1,4 +1,4 @@
-# MCP server s OAuth (Odoo 20)
+# MCP server s OAuth (Odoo 19)
 
 Remote MCP server přímo v Odoo, přes který se k Odoo připojí Claude jako vlastní konektor:
 claude.ai na webu, desktopová aplikace, mobil, Cowork i Claude Code. Odoo je zároveň OAuth 2.1
@@ -75,7 +75,8 @@ Pak v Claude Code `/mcp` → odoo → Authenticate a v prohlížeči souhlas.
    ```
 
 - Klíč se scope MCP se k ničemu jinému nehodí.
-- Běžný API klíč (scope RPC) do MCP nepustí.
+- Běžný API klíč (bez scope, v Odoo 19 platí pro RPC i ostatní integrace) do MCP nepustí. Pole Scope
+  v průvodci přidává tenhle modul, standardní Odoo 19 ho nemá.
 - Zápis řídí pravidla stejně jako u OAuth.
 
 ### ChatGPT
@@ -429,10 +430,19 @@ odoo -d mcp_test --db-filter='^mcp_test$' -i mcp_oauth_server --test-enable --te
    `web.base.url`, nebo nastavit `mcp_oauth_server.base_url`.
 5. Nastavit pokyny pro AI a pravidla zápisu. Až pak připojit klienta.
 
-**Aktualizace v databázi s webem.** Odoo 20 má `ir.ui.view.visibility` (modul `website`) povinné bez výchozí
-hodnoty v databázi. Modul na webu nezávisí, při `-u` se proto načte dřív a nový pohled by spadl na NOT NULL.
-Modul proto sloupci nastaví výchozí hodnotu `public`, stejnou jako Odoo (`models/ir_ui_view.py`). Totéž
-potká každý vlastní modul bez závislosti na webu, který přidá nový pohled.
-
 **Workery.** Každé volání nástroje drží jeden worker. Claude volá nástroje i souběžně, takže s malým počtem
 workerů může dlouhý dotaz nebo PDF na chvíli zdržet ostatní uživatele.
+
+## Verze pro Odoo 19 (větev 19.0)
+
+Backport z větve 20.0 (20.0.1.1.1), stejné funkce a stejné technické názvy. Rozdíly proti 20.0:
+
+- práva v `security/ir.model.access.csv` a `security/mcp_security.xml` (vlastní připojení vidí uživatel
+  přes `ir.rule`); dotazy na práva skupin čtou `ir_model_access` (`perm_*`) místo `ir_access`;
+- API klíče: průvodce Nový API klíč dostal pole Scope (`res.users.apikeys.description.scope`), protože
+  Odoo 19 ho nemá; přihlášení klíčem kontroluje scope samo (`_mcp_check_credentials`), protože Odoo 19
+  pustí klíč bez scope u každého scope;
+- příznak Skryté pro MCP u standardních polí se zapisuje mimo ORM (Odoo 19 u nich nedovolí měnit vlastnosti);
+- systémové parametry přes `get_param`, PDF ke stažení dekódované z base64;
+- návrh odpovědi předá `mcp_draft` do chatteru přes `_to_store_defaults`, šablona bez `this.` (OWL 2);
+- bez obcházky `ir.ui.view.visibility` (v Odoo 19 povinná není).

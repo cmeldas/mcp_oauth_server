@@ -20,7 +20,7 @@ TOUCH_INTERVAL = timedelta(minutes=5)
 
 
 def secret_key(env) -> str:
-    return env["ir.config_parameter"].sudo().get_str("database.secret")
+    return env["ir.config_parameter"].sudo().get_param("database.secret")
 
 
 class McpOauthGrant(models.Model):

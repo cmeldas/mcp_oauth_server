@@ -17,9 +17,9 @@ def base_url() -> str:
     3. adresa z požadavku (s `proxy_mode` podle X-Forwarded-*).
     """
     params = request.env["ir.config_parameter"].sudo()
-    configured = params.get_str("mcp_oauth_server.base_url")
-    if not configured and params.get_str("web.base.url.freeze") in ("True", "true", "1"):
-        configured = params.get_str("web.base.url")
+    configured = params.get_param("mcp_oauth_server.base_url")
+    if not configured and params.get_param("web.base.url.freeze") in ("True", "true", "1"):
+        configured = params.get_param("web.base.url")
     return (configured or request.httprequest.host_url).rstrip("/")
 
 

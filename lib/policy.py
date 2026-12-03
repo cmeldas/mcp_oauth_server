@@ -2,7 +2,7 @@
 """Pravidla přístupu přes MCP. Platí průnik tří vrstev:
 
 1. **Odoo:** nástroje běží v prostředí přihlášeného uživatele, takže práva a domény
-   z `ir.access` uplatní ORM. Kód pro data nikdy nevolá `sudo()`.
+   z `ir.model.access` a `ir.rule` uplatní ORM. Kód pro data nikdy nevolá `sudo()`.
 2. **Bez administrátorských skupin a s pevnými zákazy:** modely a pole se posuzují, jako by
    uživatel neměl skupiny Nastavení, Přístupová práva a Technické funkce. Technické modely
    a citlivá pole (hesla, tokeny, klíče) nejsou dostupné nikdy, ani pro čtení.
@@ -66,7 +66,7 @@ OPERATION_FLAGS = {
     "note": "perm_note",
 }
 OPERATION_ACCESS = {"create": "create", "write": "write", "archive": "write", "unlink": "unlink", "note": "read"}
-OPERATION_LETTERS = {"read": "r", "write": "u", "create": "c", "unlink": "d"}  # ir.access.operation
+OPERATION_COLUMNS = {"read": "perm_read", "write": "perm_write", "create": "perm_create", "unlink": "perm_unlink"}
 OPERATION_LABELS = {
     "read": _lt("reading"), "create": _lt("creating"), "write": _lt("editing"), "archive": _lt("archiving"),
     "unlink": _lt("deleting"), "note": _lt("chatter notes"), "action": _lt("running actions"),
@@ -179,12 +179,12 @@ def yolo_model_denied(model_name: str) -> bool:
 
 
 def acl_models(ctx: McpContext, operation: str) -> frozenset[str]:
-    """Modely, kterým oprávnění `ir.access` skupin bez administrátorských dávají `operation`."""
+    """Modely, kterým oprávnění `ir.model.access` skupin bez administrátorských dávají `operation`."""
     def compute():
         ctx.env.cr.execute(SQL(
-            """SELECT DISTINCT m.model FROM ir_access a JOIN ir_model m ON m.id = a.model_id
-               WHERE a.active AND a.group_id = ANY(%s) AND a.operation LIKE %s""",
-            sorted(effective_group_ids(ctx)), f"%{OPERATION_LETTERS[operation]}%",
+            """SELECT DISTINCT m.model FROM ir_model_access a JOIN ir_model m ON m.id = a.model_id
+               WHERE a.active AND a.group_id = ANY(%s) AND %s""",
+            sorted(effective_group_ids(ctx)), SQL.identifier("a", OPERATION_COLUMNS[operation]),
         ))
         return frozenset(row[0] for row in ctx.env.cr.fetchall())
     return cached(ctx, ("acl", operation), compute)

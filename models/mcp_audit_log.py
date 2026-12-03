@@ -65,5 +65,8 @@ class McpAuditLog(models.Model):
 
     @api.autovacuum
     def _gc_old_logs(self):
-        days = self.env["ir.config_parameter"].sudo().get_int("mcp_oauth_server.audit_days", 90) or 90
+        try:
+            days = int(self.env["ir.config_parameter"].sudo().get_param("mcp_oauth_server.audit_days") or 90) or 90
+        except ValueError:
+            days = 90
         self.sudo().search([("create_date", "<", fields.Datetime.now() - timedelta(days=days))]).unlink()

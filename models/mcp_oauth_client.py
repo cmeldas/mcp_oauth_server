@@ -60,7 +60,7 @@ class McpOauthClient(models.Model):
             return []
 
     def _config(self, key: str, default: str = "") -> str:
-        return self.env["ir.config_parameter"].sudo().get_str(f"mcp_oauth_server.{key}", default)
+        return self.env["ir.config_parameter"].sudo().get_param(f"mcp_oauth_server.{key}", default)
 
     def _dcr_enabled(self) -> bool:
         return self._config("allow_dcr", "1") not in ("0", "False", "false", "")
@@ -154,7 +154,7 @@ class McpOauthClient(models.Model):
         return hmac.compare_digest(self.client_secret_hash, oauth.token_hash(self._secret_key(), secret))
 
     def _secret_key(self) -> str:
-        return self.env["ir.config_parameter"].sudo().get_str("database.secret")
+        return self.env["ir.config_parameter"].sudo().get_param("database.secret")
 
     def _display_host(self, redirect_uri: str) -> str:
         return oauth.host_of(redirect_uri) or redirect_uri
