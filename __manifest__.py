@@ -46,7 +46,6 @@ are copied around. Claude Code can also use an API key with an MCP scope.
         "views/mcp_tool_views.xml",
         "views/oauth_templates.xml",
         "views/res_config_settings_views.xml",
-        "views/menus.xml",
     ],
     "assets": {
         "web.assets_backend": [

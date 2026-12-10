@@ -31,6 +31,11 @@ class TestSettingsSection(TransactionCase):
         for text in ("AI Instructions", "Write Rules", "AI Proposals", "Hidden Fields", "Connections", "Audit"):
             self.assertIn(text, arch)
 
+    def test_no_top_menu(self):
+        """Nabídka MCP v horní liště Nastavení už není, všechno je v oddílu vlevo."""
+        self.assertFalse(self.env["ir.model.data"].search([
+            ("module", "=", "mcp_oauth_server"), ("model", "=", "ir.ui.menu")]))
+
     def test_section_in_czech(self):
         self.env["res.lang"]._activate_lang("cs_CZ")
         self.env["ir.module.module"]._load_module_terms(["mcp_oauth_server"], ["cs_CZ"])
