@@ -229,6 +229,7 @@ msgstr ""
 #: model:ir.actions.server,name:mcp_oauth_server.action_mcp_company_instructions
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_company_instructions
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_company_view_form_mcp
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Instructions"
 msgstr ""
 
@@ -239,6 +240,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules_proposed
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Proposals"
 msgstr ""
 
@@ -511,6 +513,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_audit
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Audit"
 msgstr ""
 
@@ -594,6 +597,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_clients
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Clients"
 msgstr ""
 
@@ -656,6 +660,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mcp_oauth_server.field_mcp_oauth_client__grant_ids
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_grants
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.mcp_oauth_client_view_form
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Connections"
 msgstr ""
 
@@ -1119,6 +1124,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_hidden_fields
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Hidden Fields"
 msgstr ""
 
@@ -1300,6 +1306,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_root
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "MCP"
 msgstr ""
 
@@ -2496,6 +2503,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_tools
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Tools"
 msgstr ""
 
@@ -2635,6 +2643,7 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Write Rules"
 msgstr ""
 
@@ -3118,4 +3127,49 @@ msgstr ""
 #. odoo-python
 #: code:addons/mcp_oauth_server/lib/tools.py:0
 msgid "Action %(method)s on model %(model)s saves by itself (it installs, updates or removes modules), so it cannot be previewed. Run it without preview."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "AI Clients"
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Access to Data"
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Connections and Audit"
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "How this Odoo introduces itself to AI clients, what the company does and which rules the AI has to follow."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Tools offered to AI clients: disable a tool or allow it only for selected groups and users."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Without a rule an AI client only reads. Rules allow writing per app, field and record; rules proposed by the AI wait for approval."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Fields AI clients never see, in addition to passwords, tokens and keys that are always hidden."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Who is connected and with which AI client. Any connection can be revoked."
+msgstr ""
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Every MCP call: who called which tool, with what result."
 msgstr ""
