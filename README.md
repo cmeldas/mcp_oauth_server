@@ -90,11 +90,9 @@ V režimu vývojáře ChatGPT: Connectors → Create, adresa `/api/mcp`, OAuth.
 ## Kde je to v Odoo
 
 Všechno je v **Nastavení → MCP**, jen pro administrátory:
-
-- oddíl **MCP** v levém seznamu na stránce Nastavení (vedle Prodej, Sklady…) s odkazy na všechny
-  obrazovky: Pokyny pro AI, Nástroje, Pravidla zápisu, Návrhy od AI, Skrytá pole, Připojení, Klienti, Audit;
-- stejné obrazovky v nabídce **MCP** v horní liště Nastavení (rychlé přepínání mezi nimi; pod ni si své
-  položky můžou zavěsit i jiné addony).
+oddíl **MCP** v levém seznamu na stránce Nastavení (vedle Prodej, Sklady…) s odkazy na všechny obrazovky:
+Pokyny pro AI, Nástroje, Pravidla zápisu, Návrhy od AI, Skrytá pole, Připojení, Klienti, Audit. Zpět se
+jde drobečkovou navigací. Nabídka MCP v horní liště Nastavení už není.
 
 ## Pokyny pro AI
 
@@ -407,7 +405,7 @@ odoo -d mcp_test --db-filter='^mcp_test$' -i mcp_oauth_server --test-enable --te
      --stop-after-init --http-port=8070 --gevent-port=8073
 ```
 
-59 testů:
+60 testů:
 
 - pomocné funkce OAuth a ochrana proti SSRF;
 - pravidla přístupu, neexistující pole s nabídkou podobných;

@@ -227,7 +227,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mcp_oauth_server/models/res_company.py:0
 #: model:ir.actions.server,name:mcp_oauth_server.action_mcp_company_instructions
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_company_instructions
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_company_view_form_mcp
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Instructions"
@@ -239,7 +238,6 @@ msgid "AI Proposal"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules_proposed
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Proposals"
 msgstr ""
@@ -512,7 +510,6 @@ msgid "Attachment Count"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_audit
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Audit"
 msgstr ""
@@ -596,7 +593,6 @@ msgid "Client:"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_clients
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Clients"
 msgstr ""
@@ -658,7 +654,6 @@ msgstr ""
 
 #. module: mcp_oauth_server
 #: model:ir.model.fields,field_description:mcp_oauth_server.field_mcp_oauth_client__grant_ids
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_grants
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.mcp_oauth_client_view_form
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Connections"
@@ -1123,7 +1118,6 @@ msgid "Has Message"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_hidden_fields
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Hidden Fields"
 msgstr ""
@@ -1305,7 +1299,6 @@ msgid "List reports"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_root
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "MCP"
 msgstr ""
@@ -2502,7 +2495,6 @@ msgid "Tool %s is disabled in Odoo or this user may not use it (Settings → MCP
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_tools
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Tools"
 msgstr ""
@@ -2642,7 +2634,6 @@ msgid "Write"
 msgstr ""
 
 #. module: mcp_oauth_server
-#: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Write Rules"
 msgstr ""
