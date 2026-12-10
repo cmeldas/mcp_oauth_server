@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings: own "MCP" section in the list of apps on the left, with links to all MCP screens -->
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mcp</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="MCP" string="MCP" name="mcp_oauth_server" groups="base.group_system">
+                    <block title="AI Clients" name="mcp_ai_clients">
+                        <setting string="AI Instructions"
+                                 help="How this Odoo introduces itself to AI clients, what the company does and which rules the AI has to follow.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_company_instructions)d" type="action" string="AI Instructions"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                        <setting string="Tools"
+                                 help="Tools offered to AI clients: disable a tool or allow it only for selected groups and users.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_tool)d" type="action" string="Tools"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Access to Data" name="mcp_access">
+                        <setting string="Write Rules"
+                                 help="Without a rule an AI client only reads. Rules allow writing per app, field and record; rules proposed by the AI wait for approval.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_rule)d" type="action" string="Write Rules"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="%(action_mcp_rule_proposed)d" type="action" string="AI Proposals"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                        <setting string="Hidden Fields"
+                                 help="Fields AI clients never see, in addition to passwords, tokens and keys that are always hidden.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_hidden_fields)d" type="action" string="Hidden Fields"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Connections and Audit" name="mcp_connections">
+                        <setting string="Connections"
+                                 help="Who is connected and with which AI client. Any connection can be revoked.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_oauth_grant)d" type="action" string="Connections"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="%(action_mcp_oauth_client)d" type="action" string="Clients"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                        <setting string="Audit"
+                                 help="Every MCP call: who called which tool, with what result.">
+                            <div class="mt8">
+                                <button name="%(action_mcp_audit_log)d" type="action" string="Audit"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

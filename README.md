@@ -88,6 +88,15 @@ V režimu vývojáře ChatGPT: Connectors → Create, adresa `/api/mcp`, OAuth.
   parametr `iss` v odpovědi (RFC 9207).
 - Neověřeno.
 
+## Kde je to v Odoo
+
+Všechno je v **Nastavení → MCP**, jen pro administrátory:
+
+- oddíl **MCP** v levém seznamu na stránce Nastavení (vedle Prodej, Sklady…) s odkazy na všechny
+  obrazovky: Pokyny pro AI, Nástroje, Pravidla zápisu, Návrhy od AI, Skrytá pole, Připojení, Klienti, Audit;
+- stejné obrazovky v nabídce **MCP** v horní liště Nastavení (rychlé přepínání mezi nimi; pod ni si své
+  položky můžou zavěsit i jiné addony).
+
 ## Pokyny pro AI
 
 Nastavení → MCP → Pokyny pro AI, pro každou firmu zvlášť (firma přihlášeného uživatele):
@@ -399,12 +408,13 @@ odoo -d mcp_test --db-filter='^mcp_test$' -i mcp_oauth_server --test-enable --te
      --stop-after-init --http-port=8070 --gevent-port=8073
 ```
 
-57 testů:
+59 testů:
 
 - pomocné funkce OAuth a ochrana proti SSRF;
 - pravidla přístupu, neexistující pole s nabídkou podobných;
 - návrhy pravidel od AI a jejich schválení jen člověkem;
 - pokyny pro AI a vypnuté nebo omezené nástroje;
+- oddíl MCP na stránce Nastavení: odkazy na všechny obrazovky, česky i anglicky;
 - návrhy odpovědí: neodešle je cron, odeslání a zrušení uzavře aktivitu, čištění HTML;
 - nástroje z jiných addonů: vypnutí, výchozí skupiny, kolize a vadné nástroje;
 - celý tok OAuth přes HTTP: DCR, souhlas, PKCE, rotace a krádež refresh tokenu, CIMD;

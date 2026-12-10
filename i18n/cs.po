@@ -288,6 +288,7 @@ msgstr "Návrh od AI"
 #: model:ir.actions.server,name:mcp_oauth_server.action_mcp_company_instructions
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_company_instructions
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_company_view_form_mcp
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Instructions"
 msgstr "Pokyny pro AI"
 
@@ -298,6 +299,7 @@ msgstr "Návrh od AI"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules_proposed
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "AI Proposals"
 msgstr "Návrhy od AI"
 
@@ -570,6 +572,7 @@ msgstr "Počet příloh"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_audit
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Audit"
 msgstr ""
 
@@ -653,6 +656,7 @@ msgstr "Klient:"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_clients
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Clients"
 msgstr "Klienti"
 
@@ -715,6 +719,7 @@ msgstr "Spojení"
 #: model:ir.model.fields,field_description:mcp_oauth_server.field_mcp_oauth_client__grant_ids
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_grants
 #: model_terms:ir.ui.view,arch_db:mcp_oauth_server.mcp_oauth_client_view_form
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Connections"
 msgstr "Připojení"
 
@@ -1180,6 +1185,7 @@ msgstr "Má zprávu"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_hidden_fields
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Hidden Fields"
 msgstr "Skrytá pole"
 
@@ -1361,6 +1367,7 @@ msgstr "Seznam reportů"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_root
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "MCP"
 msgstr ""
 
@@ -2561,6 +2568,7 @@ msgstr "Nástroj %s je v Odoo vypnutý nebo ho tenhle uživatel nesmí používa
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_tools
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Tools"
 msgstr "Nástroje"
 
@@ -2705,6 +2713,7 @@ msgstr "Zápis"
 
 #. module: mcp_oauth_server
 #: model:ir.ui.menu,name:mcp_oauth_server.menu_mcp_rules
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
 msgid "Write Rules"
 msgstr "Pravidla zápisu"
 
@@ -3196,3 +3205,48 @@ msgstr "Režim YOLO: přes MCP platí všechna práva uživatele v Odoo, i admin
 #: code:addons/mcp_oauth_server/lib/tools.py:0
 msgid "Action %(method)s on model %(model)s saves by itself (it installs, updates or removes modules), so it cannot be previewed. Run it without preview."
 msgstr "Akce %(method)s na modelu %(model)s se ukládá sama (instaluje, aktualizuje nebo odebírá moduly), proto ji nejde vyzkoušet nanečisto. Spusť ji bez preview."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "AI Clients"
+msgstr "AI klienti"
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Access to Data"
+msgstr "Přístup k datům"
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Connections and Audit"
+msgstr "Připojení a audit"
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "How this Odoo introduces itself to AI clients, what the company does and which rules the AI has to follow."
+msgstr "Jak se tohle Odoo představí AI klientům, co firma dělá a jaká pravidla má AI dodržovat."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Tools offered to AI clients: disable a tool or allow it only for selected groups and users."
+msgstr "Nástroje, které AI klienti dostanou: nástroj jde vypnout nebo povolit jen vybraným skupinám a uživatelům."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Without a rule an AI client only reads. Rules allow writing per app, field and record; rules proposed by the AI wait for approval."
+msgstr "Bez pravidla AI klient jen čte. Pravidla povolují zápis po aplikacích, polích a záznamech; pravidla navržená AI čekají na schválení."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Fields AI clients never see, in addition to passwords, tokens and keys that are always hidden."
+msgstr "Pole, která AI klienti nikdy neuvidí, navíc k heslům, tokenům a klíčům, které jsou skryté vždy."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Who is connected and with which AI client. Any connection can be revoked."
+msgstr "Kdo je připojený a jakým AI klientem. Každé připojení jde odvolat."
+
+#. module: mcp_oauth_server
+#: model_terms:ir.ui.view,arch_db:mcp_oauth_server.res_config_settings_view_form
+msgid "Every MCP call: who called which tool, with what result."
+msgstr "Každé volání MCP: kdo volal jaký nástroj a s jakým výsledkem."
