@@ -29,8 +29,10 @@ class McpDownloadController(http.Controller):
             _logger.info("MCP: file %s downloaded (user %s, download %s)", download.filename, download.user_id.login,
                          download.download_count)
         if download.attachment_id:
-            # get_attachment: soubor přímo z úložiště příloh, bez načtení do paměti
-            stream = download.attachment_id.sudo()._to_http_stream()
+            # get_attachment: soubor přímo z úložiště příloh, bez načtení do paměti. Routa je auth="none", takže
+            # prostředí nemá uživatele; novější Odoo 20 v _to_http_stream volá env.user._is_public() a s prázdným
+            # uživatelem spadne. Proto jako uživatel, který odkaz získal.
+            stream = download.attachment_id.with_user(download.user_id).sudo()._to_http_stream()
             stream.download_name = download.filename
             stream.mimetype = download.mimetype
             response = stream.get_response(as_attachment=True)
