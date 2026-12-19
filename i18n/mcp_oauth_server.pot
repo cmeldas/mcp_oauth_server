@@ -49,7 +49,7 @@ msgid ""
 "* **Draft replies:** the AI prepares a reply in the chatter (ticket, task…), the user\n"
 "  reviews, edits and sends it. It is never sent automatically.\n"
 "* **Reports** (invoices and other PDFs) and **attachments** of records the user can read as a\n"
-"  download link valid for 15 minutes.\n"
+"  single-use download link valid for 15 minutes.\n"
 "* **Audit** of all calls.\n"
 "* Texts in **English and Czech**, following the language of the user.\n"
 msgstr ""
@@ -2100,7 +2100,19 @@ msgstr ""
 #. module: mcp_oauth_server
 #. odoo-python
 #: code:addons/mcp_oauth_server/lib/tools.py:0
+msgid "Show the link to the user, do not open it yourself: it works for one download within 15 minutes, without logging in to Odoo."
+msgstr ""
+
+#. module: mcp_oauth_server
+#. odoo-python
+#: code:addons/mcp_oauth_server/lib/tools.py:0
 msgid "Show the link to the user. It is valid for 15 minutes and opens without logging in to Odoo."
+msgstr ""
+
+#. module: mcp_oauth_server
+#. odoo-python
+#: code:addons/mcp_oauth_server/lib/tools.py:0
+msgid "Show the links to the user, do not open them yourself: each works for one download within 15 minutes, without logging in to Odoo."
 msgstr ""
 
 #. module: mcp_oauth_server
@@ -2343,7 +2355,7 @@ msgstr ""
 #. module: mcp_oauth_server
 #. odoo-python
 #: code:addons/mcp_oauth_server/controllers/download.py:0
-msgid "The link has expired or does not exist. Ask the AI client for a new one."
+msgid "The link has expired, has already been used or does not exist. Ask the AI client for a new one."
 msgstr ""
 
 #. module: mcp_oauth_server

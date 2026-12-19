@@ -17,13 +17,17 @@ class McpDownloadController(http.Controller):
                 csrf=False, save_session=False, readonly=False, sitemap=False)
     def download(self, token, **_kwargs):
         download = request.env["mcp.download"].sudo()._find_valid(token)
-        if not download:
+        # HEAD (curl -I, kontrola odkazu) stažení nezapočítá, jen řekne, jestli odkaz ještě funguje
+        head = request.httprequest.method == "HEAD"
+        if not download or not (download._usable() if head else download._claim()):
             # jazyk podle prohlížeče (Accept-Language), jinak podle firmy
-            message = request.env._("The link has expired or does not exist. Ask the AI client for a new one.")
+            message = request.env._("The link has expired, has already been used or does not exist. Ask the AI "
+                                    "client for a new one.")
             return request.make_response(message,
                                          headers=[("Content-Type", "text/plain; charset=utf-8"), *NO_STORE], status=404)
-        download.download_count += 1
-        _logger.info("MCP: file %s downloaded (user %s)", download.filename, download.user_id.login)
+        if not head:
+            _logger.info("MCP: file %s downloaded (user %s, download %s)", download.filename, download.user_id.login,
+                         download.download_count)
         if download.attachment_id:
             # get_attachment: soubor přímo z úložiště příloh, bez načtení do paměti
             stream = download.attachment_id.sudo()._to_http_stream()

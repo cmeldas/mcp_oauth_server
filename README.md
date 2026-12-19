@@ -18,9 +18,9 @@ server, takže se přihlásíš běžným účtem Odoo a nic nekopíruješ. Pro 
   - další pole jde skrýt v Odoo.
 - **Zápis podle pravidel** po aplikacích (Produkty, Sklady, Prodej…), volitelně jen vyjmenovaná pole,
   jen záznamy podle domény a vybrané akce. Uživatel ho musí povolit i při připojení klienta.
-- **Reporty v PDF** (faktury a další): odkaz ke stažení platný 15 minut.
-- **Přílohy záznamů** (naskenované doklady, fotky, PDF): odkaz ke stažení platný 15 minut, jen u záznamů,
-  které jde přes MCP číst.
+- **Reporty v PDF** (faktury a další): jednorázový odkaz ke stažení platný 15 minut.
+- **Přílohy záznamů** (naskenované doklady, fotky, PDF): jednorázový odkaz ke stažení platný 15 minut, jen
+  u záznamů, které jde přes MCP číst.
 - **Audit** všech volání a značka „přes MCP“ v chatteru u změn. Stav „odmítnuto“ znamená, že volání
   zastavila pravidla MCP nebo práva Odoo. „Chyba“ znamená chybný dotaz, třeba pole, které na modelu
   neexistuje: AI dostane podobné názvy (`product_uom_id` → `uom_id`) a dotaz opraví.
@@ -370,8 +370,8 @@ Nástroje pro zápis se klientovi nabídnou, jen když je povoluje rozsah spojen
   - delší texty se zkracují.
 - **`set_image_from_url`** stahuje jen z veřejných adres na portu 80 a 443 (ochrana proti SSRF), nejvýš
   10 MB. Přijme JPEG, PNG, GIF a WEBP, SVG ne.
-- **`get_attachment`** vrátí u každé přílohy název, MIME typ, velikost a `download_url` platný 15 minut
-  (otevře se bez přihlášení, třeba `curl -o soubor <download_url>`).
+- **`get_attachment`** vrátí u každé přílohy název, MIME typ, velikost a `download_url` (viz Odkazy ke
+  stažení), třeba `curl -o soubor <download_url>`.
   - Vstup: `ids` (ID příloh, třeba ze `search_read` na `ir.attachment`), nebo `model` a `id` záznamu, pak
     vrátí všechny jeho přílohy (obsah binárních polí záznamu ne). Nejvýš 50 příloh na volání.
   - Přílohu vydá, jen když jde přes MCP číst i záznam, ke kterému patří (stejná pravidla jako
@@ -381,6 +381,13 @@ Nástroje pro zápis se klientovi nabídnou, jen když je povoluje rozsah spojen
   - `include_images` přiloží obrázky JPEG, PNG, GIF a WEBP do 1 MB (dohromady do 3 MB) přímo do
     odpovědi jako obsah typu image; větší jen odkazem.
   - Jako `get_report` se zapisuje do auditu vždy, i když je zápis úspěšných čtení vypnutý.
+- **Odkazy ke stažení** (`get_report`, `get_attachment`) otevře kdokoli, kdo odkaz má, bez přihlášení:
+  - platí 15 minut; platnost je v databázi a ověřuje se při každém požadavku, restart serveru na ní nic
+    nemění; token je uložený jen jako HMAC, vypršelé odkazy maže denní úklid;
+  - ve výchozím stavu jdou stáhnout **jednou** (`mcp_oauth_server.download_max_uses`), pak vrací 404;
+    ze souběžných požadavků projde jen jeden; `HEAD` (`curl -I`) stažení nespotřebuje;
+  - AI dostane pokyn odkaz jen ukázat a sama ho neotvírat; když se stažení nepovede, požádej o nový odkaz;
+  - stažení, které začalo před vypršením, doběhne.
 
 ## Nastavení (systémové parametry)
 
@@ -393,6 +400,7 @@ Nástroje pro zápis se klientovi nabídnou, jen když je povoluje rozsah spojen
 | `mcp_oauth_server.redirect_uris` | claude.ai, claude.com, chatgpt.com | adresy přesměrování povolené pro DCR (`*` na konci = prefix); loopback vždy |
 | `mcp_oauth_server.log_reads` | `1` | zapisovat do auditu i úspěšná čtení |
 | `mcp_oauth_server.audit_days` | `90` | jak dlouho audit držet |
+| `mcp_oauth_server.download_max_uses` | `1` | kolikrát jde stáhnout odkaz z `get_report` a `get_attachment` (`0` = bez omezení během 15 minut) |
 
 Adresa serveru se bere postupně:
 
@@ -420,7 +428,7 @@ odoo -d mcp_test --db-filter='^mcp_test$' -i mcp_oauth_server --test-enable --te
      --stop-after-init --http-port=8070 --gevent-port=8073
 ```
 
-68 testů:
+70 testů:
 
 - pomocné funkce OAuth a ochrana proti SSRF;
 - pravidla přístupu, neexistující pole s nabídkou podobných;
@@ -434,6 +442,7 @@ odoo -d mcp_test --db-filter='^mcp_test$' -i mcp_oauth_server --test-enable --te
 - stažení reportu;
 - přílohy: jen u záznamů čitelných přes MCP, přílohy polí podle pravidel polí, obrázky v odpovědi,
   limit počtu, stažení bez přihlášení, audit a neplatný odkaz po smazání přílohy;
+- odkazy ke stažení: vypršení po 15 minutách, jednorázové stažení, `HEAD`, počet stažení z parametru;
 - jazyky: popisy nástrojů, hlášky, pokyny serveru, souhrn pravidla a stránka souhlasu česky i anglicky;
 - režim YOLO: administrátorská práva a technické modely, zápis bez pravidel, spojení jen pro čtení,
   tajné údaje a nastavení MCP mimo dosah, přepínač jen pro správce, instalace modulu mimo savepoint.

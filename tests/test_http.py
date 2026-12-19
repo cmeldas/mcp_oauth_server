@@ -291,3 +291,60 @@ class TestMcpHttp(HttpCase):
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         attachment.unlink()
         self.assertEqual(self.url_open(path).status_code, 404, "smazaná příloha = neplatný odkaz")
+
+    def download_path(self, token):
+        attachment = self.env["ir.attachment"].create({
+            "name": "doklad.txt", "raw": b"obsah dokladu", "res_model": "res.partner", "res_id": self.partner.id,
+        })
+        result = self.call_tool(token, "get_attachment", ids=[attachment.id])
+        self.assertFalse(result.get("isError"), result)
+        data = json.loads(result["content"][0]["text"])
+        return urlsplit(data["attachments"][0]["download_url"]).path, data["note"]
+
+    def set_max_uses(self, value):
+        params = self.env["ir.config_parameter"].sudo()
+        # Odoo 20 set_int, Odoo 19 set_param
+        (params.set_int if hasattr(params, "set_int") else params.set_param)(
+            "mcp_oauth_server.download_max_uses", value)
+
+    def test_download_link_expires(self):
+        """Platnost se ověřuje v databázi při každém požadavku: po 15 minutách odkaz nefunguje (ani po restartu)."""
+        _client_id, tokens = self.connect()
+        path, _note = self.download_path(tokens["access_token"])
+        download = self.env["mcp.download"].search([], limit=1)
+        self.assertAlmostEqual(download.expires, fields.Datetime.now() + timedelta(minutes=15),
+                               delta=timedelta(seconds=30))
+        self.authenticate(None, None)
+        self.assertEqual(self.url_open(path, method="HEAD").status_code, 200)
+        download.expires = fields.Datetime.now() - timedelta(seconds=1)
+        self.env.flush_all()
+        response = self.url_open(path)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn("obsah dokladu", response.text)
+        download.invalidate_recordset()
+        self.assertEqual(download.download_count, 0, "vypršelý odkaz se nezapočítá")
+        download._gc_expired()
+        self.assertFalse(download.exists(), "úklid smaže vypršelé odkazy")
+
+    def test_download_link_single_use(self):
+        """Odkaz jde ve výchozím stavu stáhnout jednou; HEAD se nepočítá; počet jde změnit parametrem."""
+        _client_id, tokens = self.connect()
+        path, note = self.download_path(tokens["access_token"])
+        self.assertIn("do not open them yourself", note)
+        self.authenticate(None, None)
+        self.assertEqual(self.url_open(path, method="HEAD").status_code, 200, "HEAD stažení nespotřebuje")
+        self.assertEqual(self.url_open(path).content, b"obsah dokladu")
+        self.assertEqual(self.url_open(path).status_code, 404, "podruhé už ne")
+        self.assertEqual(self.url_open(path, method="HEAD").status_code, 404)
+        self.env.invalidate_all()
+        self.assertEqual(self.env["mcp.download"].search([], limit=1).download_count, 1)
+
+        self.set_max_uses(2)
+        self.env.flush_all()
+        path, note = self.download_path(tokens["access_token"])
+        self.assertNotIn("do not open", note, "poznámka pro AI podle nastavení")
+        self.assertEqual([self.url_open(path).status_code for _ in range(3)], [200, 200, 404])
+        self.set_max_uses(0)
+        self.env.flush_all()
+        path, _note = self.download_path(tokens["access_token"])
+        self.assertEqual([self.url_open(path).status_code for _ in range(3)], [200, 200, 200], "0 = bez omezení")
