@@ -45,6 +45,11 @@ MAX_RESULT_CHARS = 100_000
 MAX_LIMIT = 500
 MAX_REPORT_RECORDS = 20
 MAX_EMBEDDED_PDF_CHARS = 100_000
+MAX_ATTACHMENTS = 50
+# Obrázek přímo v odpovědi (get_attachment s include_images): jen malý, a dohromady nejvýš tolik.
+MAX_EMBEDDED_IMAGE_BYTES = 1_000_000
+MAX_EMBEDDED_IMAGES_BYTES = 3_000_000
+EMBEDDABLE_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/webp"})
 MAX_PENDING_PROPOSALS = 20
 MAX_DRAFT_CHARS = 50_000
 # Datum návrhu odpovědi jen kvůli povinnému poli; cron návrhy od AI stejně neodesílá.
@@ -726,6 +731,110 @@ def tool_get_report(ctx, args):
     return result
 
 
+# --- přílohy -----------------------------------------------------------------------------------
+
+def binary_content(value) -> bytes:
+    """Obsah binárního pole: Odoo 20 vrací objekt s `.content`, Odoo 19 rovnou bajty."""
+    return getattr(value, "content", value) or b""
+
+
+def check_attachment_record(ctx, attachment, checked: dict):
+    """Záznam, ke kterému příloha patří, musí jít přes MCP číst (stejná pravidla jako read_records).
+
+    U přílohy pole (`res_field`, třeba obrázek produktu) navíc musí jít číst to pole. Příloha bez záznamu
+    (soubory webu, šablony) přes MCP není. `checked` drží už ověřené záznamy, každý se ověří jednou.
+    """
+    if not attachment.res_model or not attachment.res_id:
+        raise PolicyError(_lt("Attachment %s does not belong to any record, so it is not available via MCP.",
+                              attachment.id))
+    key = (attachment.res_model, attachment.res_id)
+    if key not in checked:
+        checked[key] = browse_existing(require_model(ctx, attachment.res_model), [attachment.res_id])
+    if attachment.res_field and not field_readable(ctx, attachment.res_model, attachment.res_field):
+        raise PolicyError(_lt(
+            "Attachment %(id)s holds field %(field)s of model %(model)s, which cannot be read via MCP (it is "
+            "hidden or outside this user's access).",
+            id=attachment.id, field=attachment.res_field, model=attachment.res_model))
+    return checked[key]
+
+
+def attachments_argument(ctx, args):
+    """Přílohy podle `ids`, nebo všechny přílohy záznamu `model` + `id`. Vrací (přílohy, záznam, celkem)."""
+    Attachment = ctx.env["ir.attachment"]
+    has_ids, has_record = args.get("ids") is not None, args.get("model") is not None or args.get("id") is not None
+    if has_ids == has_record:
+        raise PolicyError(_lt("Give either ids (attachment IDs), or model and id (a record, returns all its "
+                              "attachments)."))
+    if has_ids:
+        return browse_existing(Attachment, ids_argument(args, "ids", MAX_ATTACHMENTS)), None, None
+    model = require_model(ctx, args.get("model"))
+    record = browse_existing(model, ids_argument(args, "id", 1))
+    # bez res_field: Odoo hledá jen přílohy záznamu, ne obsah jeho binárních polí
+    domain = [("res_model", "=", model._name), ("res_id", "=", record.id)]
+    attachments = Attachment.search(domain, order="id", limit=MAX_ATTACHMENTS)
+    total = Attachment.search_count(domain) if len(attachments) == MAX_ATTACHMENTS else len(attachments)
+    return attachments, record, total
+
+
+def tool_get_attachment(ctx, args):
+    attachments, record, total = attachments_argument(ctx, args)
+    checked = {(record._name, record.id): record} if record else {}
+    owners = {attachment.id: check_attachment_record(ctx, attachment, checked) for attachment in attachments}
+    Download = ctx.env["mcp.download"].sudo()
+    embed = bool(args.get("include_images"))
+    rows, images, embedded_size, expires, too_large = [], [], 0, None, []
+    for attachment in attachments:
+        row = {"id": attachment.id, "name": attachment.name, "mimetype": attachment.mimetype or None,
+               "size_bytes": attachment.file_size}
+        if not record:
+            owner = owners[attachment.id]
+            row["record"] = {"model": owner._name, "id": owner.id, "name": owner.display_name}
+        if attachment.res_field:
+            row["field"] = attachment.res_field
+        if attachment.type == "url":
+            # odkaz místo souboru: nic ke stažení, jen adresa
+            row["url"] = attachment.url or None
+            rows.append(row)
+            continue
+        download = Download._create_attachment_download(ctx.env.user, attachment)
+        expires = download["expires"]
+        row["download_url"] = f"{ctx.base_url}/api/mcp/download/{download['token']}"
+        if embed and attachment.mimetype in EMBEDDABLE_IMAGE_TYPES:
+            size = attachment.file_size or 0
+            if size <= MAX_EMBEDDED_IMAGE_BYTES and embedded_size + size <= MAX_EMBEDDED_IMAGES_BYTES:
+                content = binary_content(attachment.raw)
+                embedded_size += len(content)
+                images += [{"type": "text", "text": f"{attachment.id}: {attachment.name}"},
+                           {"type": "image", "data": base64.b64encode(content).decode(),
+                            "mimeType": attachment.mimetype}]
+                row["embedded"] = True
+            else:
+                too_large.append(attachment.id)
+                row["embedded"] = False
+        rows.append(row)
+    result = {}
+    if record:
+        result["record"] = {"model": record._name, "id": record.id, "name": record.display_name,
+                            "url": record_url(ctx, record)}
+    result.update({"count": len(rows), "attachments": rows})
+    if record and total > len(rows):
+        result["total"] = total
+        result["truncated"] = ctx.env._("The record has %(total)s attachments, only the first %(count)s were "
+                                        "returned. Get the others by ids (search_read on ir.attachment).",
+                                        total=total, count=len(rows))
+    if expires:
+        result["expires_at"] = expires.isoformat(timespec="seconds") + "Z"
+        result["note"] = ctx.env._("Show the links to the user. Each is valid for 15 minutes and opens without "
+                                   "logging in to Odoo.")
+    if too_large:
+        result["include_images"] = ctx.env._(
+            "Images over %(size)s MB (or over %(total)s MB together) are not embedded, use their links.",
+            size=MAX_EMBEDDED_IMAGE_BYTES // 1_000_000, total=MAX_EMBEDDED_IMAGES_BYTES // 1_000_000)
+    if images:
+        result["_content"] = images
+    return result
+
+
 # --- nástroje pro zápis ------------------------------------------------------------------------
 
 def write_values(ctx, model, args) -> dict:
@@ -989,6 +1098,18 @@ BUILTIN_TOOLS = (
                             "description": _lt("report_name from list_reports, e.g. account.report_invoice.")},
                  "ids": IDS, "include_pdf": {"type": "boolean"}}, ("report", "ids")),
          tool_get_report, {**READ_ANNOTATIONS, "idempotentHint": False}, readonly=False),
+    Tool("get_attachment", _lt("Download attachments"),
+         _lt("Files attached to a record (scanned documents, photos, PDFs…): name, type, size and a download link "
+             "valid for 15 minutes. Either ids (attachment IDs, e.g. from search_read on ir.attachment), or model "
+             "and id (all attachments of the record). Only attachments of records you can read. include_images "
+             "attaches small images (up to 1 MB) directly to the response."),
+         schema({"ids": {"type": "array", "items": {"type": "integer"},
+                         "description": _lt("Attachment IDs (ir.attachment), at most 50.")},
+                 "model": {"type": "string", "description": _lt("Model of the record whose attachments you want, "
+                                                                 "e.g. account.move.")},
+                 "id": {"type": "integer", "description": _lt("ID of the record (with model).")},
+                 "include_images": {"type": "boolean"}}),
+         tool_get_attachment, {**READ_ANNOTATIONS, "idempotentHint": False}, readonly=False),
     Tool("propose_rule", _lt("Propose write rule"),
          _lt("When writing is missing or the rules reject it, propose a rule. It is saved in Odoo as a proposal "
              "that has no effect until the user approves it manually. Make it as narrow as possible: an app (app, "

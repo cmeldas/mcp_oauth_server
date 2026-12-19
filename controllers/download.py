@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Stažení PDF vytvořeného nástrojem get_report přes jednorázovou adresu (platí 15 minut)."""
+"""Stažení PDF z nástroje get_report a příloh z get_attachment přes jednorázovou adresu (platí 15 minut)."""
 import base64
 import logging
 
@@ -24,6 +24,15 @@ class McpDownloadController(http.Controller):
                                          headers=[("Content-Type", "text/plain; charset=utf-8"), *NO_STORE], status=404)
         download.download_count += 1
         _logger.info("MCP: file %s downloaded (user %s)", download.filename, download.user_id.login)
+        if download.attachment_id:
+            # get_attachment: soubor přímo z úložiště příloh, bez načtení do paměti
+            stream = download.attachment_id.sudo()._to_http_stream()
+            stream.download_name = download.filename
+            stream.mimetype = download.mimetype
+            response = stream.get_response(as_attachment=True)
+            for name, value in NO_STORE:
+                response.headers[name] = value
+            return response
         return request.make_response(base64.b64decode(download.data or b""), headers=[
             ("Content-Type", download.mimetype or "application/octet-stream"),
             ("Content-Disposition", content_disposition(download.filename)),

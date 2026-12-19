@@ -18,6 +18,8 @@ class McpDownload(models.Model):
     token_hash = fields.Char(required=True, index=True, readonly=True)
     user_id = fields.Many2one("res.users", string="User", required=True, ondelete="cascade", readonly=True)
     report_id = fields.Many2one("ir.actions.report", string="Report", ondelete="set null", readonly=True)
+    # get_attachment: soubor se nekopíruje, stáhne se přímo z přílohy (smazaná příloha = neplatný odkaz)
+    attachment_id = fields.Many2one("ir.attachment", string="Attachment", ondelete="cascade", readonly=True)
     filename = fields.Char(string="File", required=True, readonly=True)
     mimetype = fields.Char(readonly=True)
     data = fields.Binary(attachment=True, readonly=True)
@@ -30,17 +32,33 @@ class McpDownload(models.Model):
 
     @api.model
     def _create_download(self, user, filename: str, content: bytes, mimetype: str, report=None) -> dict:
-        token = oauth.new_token(oauth.DOWNLOAD_PREFIX)
-        expires = fields.Datetime.now() + DOWNLOAD_TTL
-        self.sudo().create({
-            "token_hash": oauth.token_hash(self._key(), token),
-            "user_id": user.id,
+        return self._new_download(user, {
             "report_id": report.id if report else False,
             "filename": filename,
             "mimetype": mimetype,
             "data": base64.b64encode(content).decode(),
             "size": len(content),
+        })
+
+    @api.model
+    def _create_attachment_download(self, user, attachment) -> dict:
+        """Odkaz na přílohu, kterou uživatel smí číst (ověřuje volající nástroj)."""
+        return self._new_download(user, {
+            "attachment_id": attachment.id,
+            "filename": attachment.name or f"attachment-{attachment.id}",
+            "mimetype": attachment.mimetype or "application/octet-stream",
+            "size": attachment.file_size,
+        })
+
+    @api.model
+    def _new_download(self, user, values: dict) -> dict:
+        token = oauth.new_token(oauth.DOWNLOAD_PREFIX)
+        expires = fields.Datetime.now() + DOWNLOAD_TTL
+        self.sudo().create({
+            "token_hash": oauth.token_hash(self._key(), token),
+            "user_id": user.id,
             "expires": expires,
+            **values,
         })
         return {"token": token, "expires": expires}
 
