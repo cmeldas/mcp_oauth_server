@@ -282,7 +282,15 @@ class TestMcpHttp(HttpCase):
         self.assertEqual((log.status, log.model, log.res_ids), ("ok", "res.partner", str(self.partner.id)),
                          "stažení příloh se zapisuje do auditu vždy, jako get_report")
         self.authenticate(None, None)
-        response = self.url_open(path)
+        Attachment = type(self.env["ir.attachment"])
+        original = Attachment._to_http_stream
+
+        def like_newer_odoo(attachment):
+            # novější Odoo 20 v _to_http_stream volá env.user._is_public(); routa auth="none" uživatele nemá
+            attachment.env.user._is_public()
+            return original(attachment)
+        with patch.object(Attachment, "_to_http_stream", like_newer_odoo):
+            response = self.url_open(path)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, content)
         self.assertEqual(response.headers["Content-Type"], "application/pdf")
