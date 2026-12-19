@@ -24,11 +24,12 @@ are copied around. Claude Code can also use an API key with an MCP scope.
   add their own tools by inheriting `mcp.tool` (method `_mcp_extra_tools`).
 * **Draft replies:** the AI prepares a reply in the chatter (ticket, task…), the user
   reviews, edits and sends it. It is never sent automatically.
-* **Reports** (invoices and other PDFs) as a download link valid for 15 minutes.
+* **Reports** (invoices and other PDFs) and **attachments** of records the user can read as a
+  download link valid for 15 minutes.
 * **Audit** of all calls.
 * Texts in **English and Czech**, following the language of the user.
 """,
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.3.0",
     "category": "Productivity",
     "author": "Matouš Čmelík",
     "website": "https://github.com/cmeldas/mcp_oauth_server",

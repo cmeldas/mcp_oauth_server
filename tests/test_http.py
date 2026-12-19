@@ -258,3 +258,29 @@ class TestMcpHttp(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Žluťoučký kůň Test", response.text)
         self.assertEqual(self.url_open("/api/mcp/download/mcpd_neplatny").status_code, 404)
+
+    def test_attachment_download(self):
+        content = b"%PDF-1.4 uctenka " + bytes(range(256))
+        attachment = self.env["ir.attachment"].create({
+            "name": "účtenka 1.pdf", "raw": content, "mimetype": "application/pdf",
+            "res_model": "res.partner", "res_id": self.partner.id,
+        })
+        _client_id, tokens = self.connect()
+        result = self.call_tool(tokens["access_token"], "get_attachment", model="res.partner", id=self.partner.id)
+        self.assertFalse(result.get("isError"), result)
+        data = json.loads(result["content"][0]["text"])
+        self.assertEqual([a["name"] for a in data["attachments"]], ["účtenka 1.pdf"])
+        path = urlsplit(data["attachments"][0]["download_url"]).path
+        log = self.env["mcp.audit.log"].search([("tool", "=", "get_attachment")], limit=1)
+        self.assertEqual((log.status, log.model, log.res_ids), ("ok", "res.partner", str(self.partner.id)),
+                         "stažení příloh se zapisuje do auditu vždy, jako get_report")
+        self.authenticate(None, None)
+        response = self.url_open(path)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, content)
+        self.assertEqual(response.headers["Content-Type"], "application/pdf")
+        self.assertIn("attachment;", response.headers["Content-Disposition"])
+        self.assertIn("%C3%BA%C4%8Dtenka%201.pdf", response.headers["Content-Disposition"])
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        attachment.unlink()
+        self.assertEqual(self.url_open(path).status_code, 404, "smazaná příloha = neplatný odkaz")

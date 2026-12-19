@@ -35,6 +35,8 @@ class TestTranslations(TransactionCase):
         self.assertIn("Technický název modelu", czech["search_read"]["inputSchema"]["properties"]["model"]["description"])
         self.assertIn("Technical model name", english["search_read"]["inputSchema"]["properties"]["model"]["description"])
         self.assertTrue(czech["whoami"]["description"].startswith("Odoo "), "název systému zůstává před popisem")
+        self.assertEqual(czech["get_attachment"]["title"], "Stáhnout přílohy")
+        self.assertIn("ID příloh", czech["get_attachment"]["inputSchema"]["properties"]["ids"]["description"])
 
     def test_errors(self):
         arguments = {"model": "res.partner", "ids": [999999999]}
