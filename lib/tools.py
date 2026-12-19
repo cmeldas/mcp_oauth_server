@@ -705,6 +705,19 @@ def report_filename(report, records) -> str:
     return name if name.lower().endswith(".pdf") else f"{name}.pdf"
 
 
+def download_note(ctx, plural: bool = False) -> str:
+    """Poznámka k odkazům ke stažení. Jednorázový odkaz AI nesmí otevřít sama, uživatel by ho pak neměl."""
+    env = ctx.env
+    if env["mcp.download"].sudo()._max_uses() == 1:
+        return env._("Show the links to the user, do not open them yourself: each works for one download within 15 "
+                     "minutes, without logging in to Odoo.") if plural else env._(
+            "Show the link to the user, do not open it yourself: it works for one download within 15 minutes, "
+            "without logging in to Odoo.")
+    return env._("Show the links to the user. Each is valid for 15 minutes and opens without logging in to "
+                 "Odoo.") if plural else env._(
+        "Show the link to the user. It is valid for 15 minutes and opens without logging in to Odoo.")
+
+
 def tool_get_report(ctx, args):
     report = find_report(ctx, args.get("report"))
     model = require_model(ctx, report.model)
@@ -720,7 +733,7 @@ def tool_get_report(ctx, args):
         "size_bytes": len(content),
         "expires_at": download["expires"].isoformat(timespec="seconds") + "Z",
         "records": [{"id": r.id, "name": r.display_name} for r in records],
-        "note": ctx.env._("Show the link to the user. It is valid for 15 minutes and opens without logging in to Odoo."),
+        "note": download_note(ctx),
     }
     if args.get("include_pdf"):
         encoded = base64.b64encode(content).decode()
@@ -824,8 +837,7 @@ def tool_get_attachment(ctx, args):
                                         total=total, count=len(rows))
     if expires:
         result["expires_at"] = expires.isoformat(timespec="seconds") + "Z"
-        result["note"] = ctx.env._("Show the links to the user. Each is valid for 15 minutes and opens without "
-                                   "logging in to Odoo.")
+        result["note"] = download_note(ctx, plural=True)
     if too_large:
         result["include_images"] = ctx.env._(
             "Images over %(size)s MB (or over %(total)s MB together) are not embedded, use their links.",
